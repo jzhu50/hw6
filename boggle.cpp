@@ -17,7 +17,7 @@ std::vector<std::vector<char> > genBoard(unsigned int n, int seed)
 	std::mt19937 r(seed);
 
 	//scrabble letter frequencies
-	//A-9, B-2, C-2, D-4, E-12, F-2, G-3, H-2, I-9, J-1, K-1, L-4, M-2, 
+	//A-9, B-2, C-2, D-4, E-12, F-2, G-3, H-2, I-9, J-1, K-1, L-4, M-2,
 	//N-6, O-8, P-2, Q-1, R-6, S-4, T-6, U-4, V-2, W-2, X-1, Y-2, Z-1
 	int freq[26] = {9,2,2,4,12,2,3,2,9,1,1,4,2,6,8,2,1,6,4,6,4,2,2,1,2,1};
 	std::vector<char> letters;
@@ -59,7 +59,7 @@ std::pair<std::set<std::string>, std::set<std::string> > parseDict(std::string f
 	if(dictfs.fail())
 	{
 		throw std::invalid_argument("unable to open dictionary file");
-	} 
+	}
 	std::set<std::string> dict;
 	std::set<std::string> prefix;
 	std::string word;
@@ -87,13 +87,44 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 			boggleHelper(dict, prefix, board, "", result, i, j, 1, 1);
 		}
 	}
-	
+
 	return result;
 }
 
-bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
+// Extends 'word' with board[r][c] and keeps moving in direction (dr, dc).
+// Only the longest dictionary word along this path is added to 'result'.
+// Returns true if a word was found at this position or further along the path.
+bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board,
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
-//add your solution here!
+	// Off the board: nothing more can be formed
+	if(r >= board.size() || c >= board.size())
+	{
+		return false;
+	}
 
+	word += board[r][c];
+
+	bool isWord = (dict.find(word) != dict.end());
+	bool isPrefix = (prefix.find(word) != prefix.end());
+
+	// Prune: no word is, or can start with, this string
+	if(!isWord && !isPrefix)
+	{
+		return false;
+	}
+
+	// Try to find a longer word first
+	if(isPrefix && boggleHelper(dict, prefix, board, word, result, r + dr, c + dc, dr, dc))
+	{
+		return true;
+	}
+
+	// No longer word exists along this path, so keep this one if it is a word
+	if(isWord)
+	{
+		result.insert(word);
+		return true;
+	}
+	return false;
 }
